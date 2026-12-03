@@ -455,6 +455,7 @@ let CUR={page:'dashboard',arg:''};
 function go(page,arg){if(page){location.hash='#/'+page+(arg?'/'+arg:'')}else route()}
 function route(){
   touch();
+  $$('.modal').forEach(m=>m.remove());const rv0=$('#rv');if(rv0)rv0.remove();
   if(!STATE){return renderWelcome()}
   if(!me()){return renderLogin()}
   const h=(location.hash||'#/dashboard').replace(/^#\//,'').split('/');CUR={page:h[0]||'dashboard',arg:h[1]||''};
