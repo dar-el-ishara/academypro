@@ -452,7 +452,7 @@ function navAllowed(k,u){
   const t=NAV.find(n=>n[0]===k)[3];return !!perm(u.role,t).includes('r');
 }
 let CUR={page:'dashboard',arg:''};
-function go(page,arg){if(page){location.hash='#/'+page+(arg?'/'+arg:'')}else route()}
+function go(page,arg){if(!page)return route();const h='#/'+page+(arg?'/'+arg:'');if(location.hash===h)route();else location.hash=h}
 function route(){
   touch();
   $$('.modal').forEach(m=>m.remove());const rv0=$('#rv');if(rv0)rv0.remove();
