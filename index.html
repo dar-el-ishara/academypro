@@ -796,7 +796,7 @@ function renderLogin(){
  const demo=STATE.demo;
  APP().innerHTML=`<div class="center"><div class="card login"><h2>مدير الأكاديمية</h2><p class="mut">${esc(cfg().name||'')}</p>
  <form id="lf"><div class="fld"><label>اسم المستخدم</label><input id="lu" autocapitalize="none" autocomplete="username"></div><div class="fld"><label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password"></div><button class="btn pri block">دخول</button></form>
- ${demo?`<div class="note"><b>حسابات تجريبية (بيانات تجريبية قابلة للحذف):</b><br>${[['owner','Owner@123','المالك'],['admin','Admin@123','مدير عام'],['finance','Finance@123','مالي'],['head','Head@1234','مدرب رئيسي'],['coach','Coach@123','مدرب فريق'],['assist','Assist@123','مساعد'],['parent','Parent@123','ولي أمر']].map(([u,p,r])=>`<a href="#" class="dl" data-u="${u}" data-p="${p}">${r}: ${u} / ${p}</a>`).join('<br>')}</div>`:''}
+ ${demo?`<div class="note"><b>حسابات تجريبية (بيانات تجريبية قابلة للحذف):</b><br>${[['owner','Owner@123','المالك'],['admin','Admin@123','مدير عام'],['finance','Finance@123','مالي'],['head','Head@1234','مدرب رئيسي'],['coach','Coach@123','مدرب فريق'],['assist','Assist@123','مساعد'],['parent','Parent@123','ولي أمر']].map(([u,p,r])=>`<a href="#" class="dl" data-u="${u}" data-p="${p}">${r}: <span data-lat>${u} / ${p}</span></a>`).join('<br>')}</div>`:''}
  </div></div>`;
  $('#lf').onsubmit=e=>{e.preventDefault();const r=guard(()=>login($('#lu').value,$('#lp').value));if(r){location.hash='#/dashboard';route()}};
  $$('.dl').forEach(a=>a.onclick=e=>{e.preventDefault();$('#lu').value=a.dataset.u;$('#lp').value=a.dataset.p});
