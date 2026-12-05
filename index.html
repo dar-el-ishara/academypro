@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><title>ACADEMY MANAGER PRO</title><style>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><title>مدير الأكاديمية</title><style>
 :root{--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--tx:#e8edf7;--mut:#8b9ab5;--pri:#3b82f6;--pri2:#2563eb;--bd:#263250;--bad:#ef4444;--warn:#f59e0b;--blue:#3b82f6}
 body.light{--bg:#f1f5f9;--card:#fff;--card2:#f8fafc;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:'Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif;font-size:15px;direction:rtl}
@@ -58,7 +58,7 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const money=v=>(Math.round(num(v)*100)/100).toLocaleString('en-US')+' ج.م';
 const toMin=t=>{const [h,m]=(t||'0:0').split(':').map(Number);return h*60+(m||0)};
 const monthOf=s=>(s||'').slice(0,7);
-function bi(s){const [a,e]=String(s).split('|');return e?`${esc(a)} <small class="en">${esc(e)}</small>`:esc(a)}
+function bi(s){return esc(String(s).split('|')[0])}
 function arOnly(s){return String(s).split('|')[0]}
 function enOnly(s){const p=String(s).split('|');return p[1]||p[0]}
 
@@ -93,6 +93,8 @@ const ROLES={
   assist:{n:'مدرب مساعد|Assistant Coach'},
   parent:{n:'ولي أمر|Parent / Guardian'}
 };
+const ACTN={add:'إضافة',edit:'تعديل',delete:'حذف',login:'دخول',logout:'خروج','login-failed':'محاولة دخول فاشلة',export:'تصدير',backup:'نسخة احتياطية','password-change':'تغيير كلمة مرور','delete-demo':'حذف البيانات التجريبية',restore:'استرجاع نسخة'};
+const TBLN={players:'اللاعبون',teams:'الفرق',staff:'الموظفون',staffAtt:'حضور الموظفين',reviews:'تقييمات الأداء',pitches:'الملاعب',sessions:'الجدول',holidays:'الإجازات',attendance:'الحضور',plans:'الباقات',subs:'الاشتراكات',tx:'المالية',matches:'المباريات',evals:'التقييمات',notes:'الملاحظات',items:'المخزون',ann:'الإعلانات',inq:'طلبات التسجيل',users:'المستخدمون',audit:'سجل العمليات',msgs:'الرسائل',settings:'الإعدادات',system:'النظام',report:'التقارير'};
 const TABLES=['players','teams','staff','staffAtt','reviews','pitches','sessions','holidays','attendance','plans','subs','tx','matches','evals','notes','items','ann','inq','users','audit','msgs','settings'];
 const P=(o)=>o;
 const PERM={
@@ -110,7 +112,7 @@ let STATE=null; // whole database
 const KEY='amp_db_v1', SKEY='amp_session_v1';
 let SESSION=null; // {uid, ts}
 function loadDB(){try{const s=localStorage.getItem(KEY);STATE=s?JSON.parse(s):null}catch(e){STATE=null}return STATE}
-function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(STATE));return true}catch(e){alert('تعذر الحفظ: المساحة ممتلئة. صدّر نسخة احتياطية واحذف بعض الصور.|Storage full');return false}}
+function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(STATE));return true}catch(e){alert('تعذر الحفظ: المساحة ممتلئة. صدّر نسخة احتياطية واحذف بعض الصور.');return false}}
 function newDB(){const s={v:1,created:new Date().toISOString(),demo:false};TABLES.forEach(t=>s[t]=[]);s.settings=[{id:'cfg',name:'أكاديمية كرة القدم',phone:'',address:'',landing:'سجّل ابنك الآن في أكاديميتنا. تدريب احترافي لجميع الأعمار.',wa:'',lowStock:5,expDays:14,absLimit:3,sessionMin:30}];return s}
 const raw=t=>STATE?STATE[t]:[];
 const byId=(t,id)=>raw(t).find(r=>r.id===id);
@@ -271,7 +273,7 @@ function seedDemo(){
   const pitches=[D('pitches',{name:'ملعب 1 (خماسي)',loc:'الفرع الرئيسي'}),D('pitches',{name:'ملعب 2 (سباعي)',loc:'الفرع الرئيسي'}),D('pitches',{name:'ملعب التدريب الخلفي',loc:'الفرع الرئيسي'})];
   const staffN=[['كابتن أحمد سمير','head','مدرب رئيسي','B','5'],['كابتن محمود حسن','coach','مدرب فريق','B','7'],['كابتن ياسر علي','coach','مدرب فريق','C','4'],['كابتن إبراهيم سعيد','assist','مدرب مساعد','C','2'],['أ. هاني فتحي','admin','إداري','-','6'],['أ. منى عادل','acc','محاسبة','-','3']];
   const staff=staffN.map(([n,r,j,lic,ex],i)=>D('staff',{name:n,job:j,phone:'0100000000'+i,email:'',quals:'رخصة تدريب '+lic,certs:lic==='-'?'':'رخصة '+lic+' - اتحاد الكرة',exp:ex,hours:'4م - 9م',status:'active',salary:[6000,4500,4500,2500,4000,4000][i],notes:'',joined:addDays(t0,-400+i*30)}));
-  const teamN=[['تحت 7 سنوات','U7',2,1],['تحت 9 سنوات','U9',1,3],['تحت 11 سنة','U11',2,3],['تحت 13 سنة','U13',0,3],['تحت 15 سنة','U15',0,3]];
+  const teamN=[['تحت 7 سنوات','تحت 7',2,1],['تحت 9 سنوات','تحت 9',1,3],['تحت 11 سنة','تحت 11',2,3],['تحت 13 سنة','تحت 13',0,3],['تحت 15 سنة','تحت 15',0,3]];
   const teams=teamN.map(([n,cat,ci,asn],i)=>D('teams',{name:n,cat,coachId:staff[ci===0?0:ci].id,assistantIds:i%2?[staff[3].id]:[],notes:'',minAge:5+i*2,maxAge:6+i*2}));
   const plans=[D('plans',{name:'شهري',period:'monthly',months:1,price:400,sessions:12}),D('plans',{name:'ربع سنوي',period:'quarterly',months:3,price:1050,sessions:36}),D('plans',{name:'سنوي',period:'annual',months:12,price:3800,sessions:144}),D('plans',{name:'تجربة (حصة واحدة)',period:'trial',months:1,price:50,sessions:1}),D('plans',{name:'شهري - فريق تحت 15',period:'monthly',months:1,price:500,sessions:12,teamId:teams[4].id})];
   const first=['يوسف','عمر','آدم','مازن','زياد','كريم','حمزة','علي','خالد','سيف','مروان','ياسين','بلال','تيم','رامي','أنس','إياد','نور','هشام','مصطفى','عمار','جاسر','فارس','ليث','محمد','أحمد','إسلام','بدر','وليد','رائد'];
@@ -465,7 +467,7 @@ function renderShell(){
   const u=me();const items=NAV.filter(n=>navAllowed(n[0],u));
   if(!items.find(n=>n[0]===CUR.page)&&CUR.page!=='player')CUR.page='dashboard';
   const rn=arOnly(ROLES[u.role].n);
-  APP().innerHTML=`<div class="shell"><aside id="side"><div class="brand"><b>ACADEMY MANAGER PRO</b><small>${esc(cfg().name||'')}</small></div><nav>${items.map(n=>`<a href="#/${n[0]}" class="${CUR.page===n[0]||(CUR.page==='player'&&n[0]==='players')?'on':''}"><span>${n[2]}</span>${bi(n[1])}</a>`).join('')}</nav><div class="me"><div>${esc(u.name)}<br><small>${esc(rn)}</small></div><button class="btn sm" id="lo">خروج</button></div></aside>
+  APP().innerHTML=`<div class="shell"><aside id="side"><div class="brand"><b>مدير الأكاديمية</b><small>${esc(cfg().name||'')}</small></div><nav>${items.map(n=>`<a href="#/${n[0]}" class="${CUR.page===n[0]||(CUR.page==='player'&&n[0]==='players')?'on':''}"><span>${n[2]}</span>${bi(n[1])}</a>`).join('')}</nav><div class="me"><div>${esc(u.name)}<br><small>${esc(rn)}</small></div><button class="btn sm" id="lo">خروج</button></div></aside>
   <main><header><button class="btn" id="mn">☰</button><h1 id="ptitle"></h1><div class="hdr"><button class="btn sm" id="th">🌓</button>${STATE.demo?'<span class="bdg warn">بيانات تجريبية</span>':''}</div></header><section id="view"></section></main></div>`;
   $('#lo').onclick=()=>{logout();location.hash='#/';route()};
   $('#mn').onclick=()=>$('#side').classList.toggle('open');
@@ -481,7 +483,7 @@ window.addEventListener('hashchange',route);
 
 /* ===== welcome / login ===== */
 function renderWelcome(){
-  APP().innerHTML=`<div class="center"><div class="card login"><h2>ACADEMY MANAGER PRO</h2><p class="mut">نظام إدارة أكاديمية كرة القدم<br>Football Academy Management System</p>
+  APP().innerHTML=`<div class="center"><div class="card login"><h2>مدير الأكاديمية</h2><p class="mut">نظام إدارة أكاديمية كرة القدم</p>
   <div class="note">كل البيانات تُحفظ على هذا الجهاز فقط (لا يوجد سيرفر). خُد نسخة احتياطية من قسم الإدارة بشكل دوري.</div>
   <button class="btn pri block" id="demo">ابدأ ببيانات تجريبية (قابلة للحذف)</button>
   <div class="or">أو</div>
@@ -495,7 +497,7 @@ function renderWelcome(){
 }
 function renderLogin(){
   const demo=STATE.demo;
-  APP().innerHTML=`<div class="center"><div class="card login"><h2>ACADEMY MANAGER PRO</h2><p class="mut">${esc(cfg().name||'')}</p>
+  APP().innerHTML=`<div class="center"><div class="card login"><h2>مدير الأكاديمية</h2><p class="mut">${esc(cfg().name||'')}</p>
   <form id="lf"><div class="fld"><label>اسم المستخدم</label><input id="lu" autocapitalize="none" autocomplete="username"></div><div class="fld"><label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password"></div><button class="btn pri block">دخول</button></form>
   ${demo?`<div class="note"><b>حسابات تجريبية (بيانات تجريبية قابلة للحذف):</b><br>${[['owner','Owner@123','المالك'],['admin','Admin@123','مدير عام'],['finance','Finance@123','مالي'],['head','Head@1234','مدرب رئيسي'],['coach','Coach@123','مدرب فريق'],['assist','Assist@123','مساعد'],['parent','Parent@123','ولي أمر']].map(([u,p,r])=>`<a href="#" class="dl" data-u="${u}" data-p="${p}">${r}: ${u} / ${p}</a>`).join('<br>')}</div>`:''}
   </div></div>`;
@@ -562,7 +564,7 @@ PAGES.players=(v)=>{
   if(w){$('#add').onclick=()=>editRecord('players',playerFields(),null,'لاعب جديد|New player',()=>{go('players')});
     $$('[data-e]').forEach(b=>b.onclick=()=>editRecord('players',playerFields(),byId('players',b.dataset.e),'تعديل لاعب|Edit player'));
     $$('[data-a]').forEach(b=>b.onclick=()=>{const p=byId('players',b.dataset.a);guard(()=>{put('players',{id:p.id,status:p.status==='archived'?'active':'archived'});toast('تم');PAGES.players(v)})})}
-  $('#exp').onclick=()=>{if(!can('players','r'))return;logAudit('export','players','',rows.length+' rows');saveDB();download('players.csv',toCSV(['الاسم','تاريخ الميلاد','العمر','الفريق','المركز','ولي الأمر','الهاتف','الحالة','تاريخ التسجيل'],rows.map(p=>[p.name,p.dob,ageOf(p.dob),nameOf('teams',p.teamId),p.position,p.guardian,p.phone,p.status==='archived'?'مؤرشف':'نشط',p.regDate])))};
+  $('#exp').onclick=()=>{if(!can('players','r'))return;logAudit('export','players','',rows.length+' صف');saveDB();download('players.csv',toCSV(['الاسم','تاريخ الميلاد','العمر','الفريق','المركز','ولي الأمر','الهاتف','الحالة','تاريخ التسجيل'],rows.map(p=>[p.name,p.dob,ageOf(p.dob),nameOf('teams',p.teamId),p.position,p.guardian,p.phone,p.status==='archived'?'مؤرشف':'نشط',p.regDate])))};
 };
 const EVF=()=>[{k:'date',l:'التاريخ|Date',t:'date',def:today,req:1},{k:'tech',l:'فني (1-5)|Technical',t:'number',min:1,step:1,def:3},{k:'tact',l:'تكتيكي (1-5)|Tactical',t:'number',min:1,step:1,def:3},{k:'phys',l:'بدني (1-5)|Physical',t:'number',min:1,step:1,def:3},{k:'mind',l:'ذهني/سلوكي (1-5)|Mental',t:'number',min:1,step:1,def:3},{k:'sprint',l:'اختبار سرعة 20م (ثانية)|20m sprint s',t:'number',step:0.01},{k:'jump',l:'القفز العمودي (سم)|Jump cm',t:'number'},{k:'goals',l:'أهداف التطوير|Development goals',t:'textarea'},{k:'shared',l:'مسموح لولي الأمر بالاطلاع|Visible to parent',t:'check'}];
 PAGES.player=(v,id)=>{
@@ -767,20 +769,20 @@ function openMatch(id,v){
   $('#sh',mo).onclick=()=>showReport(matchSheet(id));const dm=$('#dm',mo);if(dm)dm.onclick=()=>confirmBox('حذف المباراة؟',()=>guard(()=>{del('matches',id);mo.remove();go('matches')}));
 }
 /* ===== Reports engine ===== */
-let RLANG='ar',RCUR=null;
+let RCUR=null;
 const H=(a,e)=>a+'|'+e;
 function showReport(r){
   RCUR=r;let o=$('#rv');if(!o){o=document.createElement('div');o.id='rv';document.body.appendChild(o)}
-  const L=RLANG,T=x=>L==='en'?enOnly(x):arOnly(x);
-  o.setAttribute('dir',L==='en'?'ltr':'rtl');
-  o.innerHTML=`<div class="rtool no-print"><button class="btn" id="rc">✕ إغلاق</button><button class="btn pri" id="rp">🖨️ طباعة / حفظ PDF</button><button class="btn" id="rx">⬇ Excel (CSV)</button><button class="btn" id="rl">${L==='en'?'عربي':'English'}</button></div>
+  const T=arOnly;
+  o.setAttribute('dir','rtl');
+  o.innerHTML=`<div class="rtool no-print"><button class="btn" id="rc">✕ إغلاق</button><button class="btn pri" id="rp">🖨️ طباعة / حفظ PDF</button><button class="btn" id="rx">⬇ تصدير Excel (CSV)</button></div>
   <div class="rep"><h2>${esc(T(r.t))}</h2><p class="mut">${esc(cfg().name||'')} · ${today()}${r.range?' · '+esc(r.range):''}</p>
   ${(r.sum||[]).length?`<div class="rsum">${r.sum.map(([l,v])=>`<div><small>${esc(T(l))}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}
-  ${(r.sections||[{head:r.head,rows:r.rows}]).map(s=>`${s.h?`<h3>${esc(T(s.h))}</h3>`:''}<table><thead><tr>${s.head.map(h=>`<th>${esc(T(h))}</th>`).join('')}</tr></thead><tbody>${s.rows.length?s.rows.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${s.head.length}">${L==='en'?'No data':'لا توجد بيانات'}</td></tr>`}</tbody></table>`).join('')}
+  ${(r.sections||[{head:r.head,rows:r.rows}]).map(s=>`${s.h?`<h3>${esc(T(s.h))}</h3>`:''}<table><thead><tr>${s.head.map(h=>`<th>${esc(T(h))}</th>`).join('')}</tr></thead><tbody>${s.rows.length?s.rows.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${s.head.length}">لا توجد بيانات</td></tr>`}</tbody></table>`).join('')}
   ${r.note?`<p class="mut">${esc(T(r.note))}</p>`:''}</div>`;
-  $('#rc').onclick=()=>o.remove();$('#rl').onclick=()=>{RLANG=RLANG==='en'?'ar':'en';showReport(r)};
+  $('#rc').onclick=()=>o.remove();
   $('#rp').onclick=()=>{if(window.Android&&Android.printPage){Android.printPage(T(r.t))}else window.print()};
-  $('#rx').onclick=()=>{const rows=[];(r.sections||[{head:r.head,rows:r.rows}]).forEach(s=>{rows.push(s.head.map(T));s.rows.forEach(x=>rows.push(x));rows.push([])});logAudit('export','report','',arOnly(r.t));saveDB();download((enOnly(r.t).replace(/\W+/g,'_'))+'.csv',toCSV(rows[0]||[],rows.slice(1)))};
+  $('#rx').onclick=()=>{const rows=[];(r.sections||[{head:r.head,rows:r.rows}]).forEach(s=>{rows.push(s.head.map(T));s.rows.forEach(x=>rows.push(x));rows.push([])});logAudit('export','report','',arOnly(r.t));saveDB();download((arOnly(r.t).replace(/\W+/g,'_'))+'.csv',toCSV(rows[0]||[],rows.slice(1)))};
 }
 const pctOf=a=>a==null?'—':a+'%';
 function playerReport(id){
@@ -793,7 +795,7 @@ function playerReport(id){
     {h:H('ملاحظات المدرب','Coach notes'),head:[H('التاريخ','Date'),H('الملاحظة','Note')],rows:Q('notes').filter(n=>n.playerId===id).map(n=>[n.date,n.text])}]};
 }
 function staffReport(){return {t:H('تقرير المدربين والموظفين','Staff report'),head:[H('الاسم','Name'),H('الوظيفة','Role'),H('الفرق','Teams'),H('الخبرة','Exp'),H('الحالة','Status'),H('الحضور 30 يوم','Attendance 30d')],rows:Q('staff').map(s=>{const a=raw('staffAtt').filter(x=>x.staffId===s.id&&x.date>=addDays(today(),-30));return [s.name,s.job||'',raw('teams').filter(t=>t.coachId===s.id||(t.assistantIds||[]).includes(s.id)).map(t=>t.name).join('، '),s.exp||'',({active:'يعمل',leave:'إجازة',inactive:'متوقف'}[s.status]||s.status),a.length?a.filter(x=>x.status==='present').length+'/'+a.length:'—']})}}
-function scheduleReport(){const ss=Q('sessions').sort((a,b)=>((a.dow+1)%7)-((b.dow+1)%7)||toMin(a.start)-toMin(b.start));return {t:H('الجدول الأسبوعي','Weekly schedule'),head:[H('اليوم','Day'),H('الوقت','Time'),H('الفريق','Team'),H('المدرب','Coach'),H('الملعب','Pitch'),H('النوع','Type')],rows:ss.map(s=>[DOWN[s.dow]+' / '+DOWE[s.dow],s.start+'-'+s.end,nameOf('teams',s.teamId),nameOf('staff',s.coachId),nameOf('pitches',s.pitchId),s.type||''])}}
+function scheduleReport(){const ss=Q('sessions').sort((a,b)=>((a.dow+1)%7)-((b.dow+1)%7)||toMin(a.start)-toMin(b.start));return {t:H('الجدول الأسبوعي','Weekly schedule'),head:[H('اليوم','Day'),H('الوقت','Time'),H('الفريق','Team'),H('المدرب','Coach'),H('الملعب','Pitch'),H('النوع','Type')],rows:ss.map(s=>[DOWN[s.dow],s.start+'-'+s.end,nameOf('teams',s.teamId),nameOf('staff',s.coachId),nameOf('pitches',s.pitchId),s.type||''])}}
 function attendanceReport(mon,teamId){const rows=Q('players').filter(p=>p.status!=='archived'&&(!teamId||p.teamId===teamId)).map(p=>{const a=Q('attendance').filter(x=>x.playerId===p.id&&x.date.slice(0,7)===mon);const c=k=>a.filter(x=>x.status===k).length;const ok=c('present')+c('late')+c('left');return [p.name,nameOf('teams',p.teamId),a.length,c('present'),c('late'),c('left'),c('excused'),c('absent'),a.length?Math.round(ok/a.length*100)+'%':'—']});return {t:H('تقرير الحضور الشهري','Monthly attendance'),range:mon,head:[H('اللاعب','Player'),H('الفريق','Team'),H('الحصص','Sessions'),H('حاضر','Present'),H('متأخر','Late'),H('انصراف مبكر','Left early'),H('بعذر','Excused'),H('غائب','Absent'),H('النسبة','Rate')],rows}}
 function outstandingReport(){const rows=Q('subs').filter(s=>!s.cancelled&&subNet(s)-subPaid(s)>0).map(s=>[nameOf('players',s.playerId),(byId('players',s.playerId)||{}).phone||'',nameOf('plans',s.planId),subEnd(s),money(subNet(s)),money(subPaid(s)),money(subNet(s)-subPaid(s))]);return {t:H('تقرير المبالغ المتأخرة','Outstanding payments'),sum:[[H('الإجمالي','Total'),money(outstandingTotal())]],head:[H('اللاعب','Player'),H('الهاتف','Phone'),H('الباقة','Plan'),H('ينتهي','Ends'),H('الصافي','Net'),H('المدفوع','Paid'),H('المتبقي','Remaining')],rows}}
 function financeReport(f,t){const tx=Q('tx').filter(x=>x.date>=f&&x.date<=t);const inc=tx.filter(x=>x.type==='income'),exp=tx.filter(x=>x.type==='expense');const S=l=>l.reduce((a,x)=>a+num(x.amount),0);const grp=(l,ty)=>Object.entries(l.reduce((o,x)=>(o[x.cat]=(o[x.cat]||0)+num(x.amount),o),{})).map(([c,a])=>[catName(ty,c),money(a)]);return {t:H('قائمة الدخل (أرباح وخسائر)','Income statement (P&L)'),range:f+' → '+t,sum:[[H('الإيرادات','Revenue'),money(S(inc))],[H('المصروفات','Expenses'),money(S(exp))],[H('الصافي','Net'),money(S(inc)-S(exp))],[H('نقدي','Cash income'),money(S(inc.filter(x=>x.method==='cash')))],[H('إلكتروني','Electronic'),money(S(inc.filter(x=>x.method!=='cash')))]],sections:[{h:H('الإيرادات','Income'),head:[H('البند','Category'),H('المبلغ','Amount')],rows:grp(inc,'income')},{h:H('المصروفات','Expenses'),head:[H('البند','Category'),H('المبلغ','Amount')],rows:grp(exp,'expense')},{h:H('كل المعاملات','Transactions'),head:[H('التاريخ','Date'),H('النوع','Type'),H('البند','Category'),H('المبلغ','Amount'),H('ملاحظة','Note')],rows:tx.sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.type==='income'?'إيراد':'مصروف',catName(x.type,x.cat),x.amount,x.note||''])}],note:H('مبنية على المعاملات المسجلة يدوياً في التطبيق فقط.','Based only on transactions recorded manually in the app.')}}
@@ -814,10 +816,9 @@ const REPORTS={
 };
 PAGES.reports=(v)=>{
   const t=today();
-  v.innerHTML=`<div class="card"><div class="grid2"><div class="fld"><label>من</label><input type="date" id="rf" value="${t.slice(0,8)}01"></div><div class="fld"><label>إلى</label><input type="date" id="rt" value="${t}"></div><div class="fld"><label>اللغة | Language</label><select id="rl">${opts([['ar','العربية'],['en','English']],RLANG)}</select></div></div>
+  v.innerHTML=`<div class="card"><div class="grid2"><div class="fld"><label>من</label><input type="date" id="rf" value="${t.slice(0,8)}01"></div><div class="fld"><label>إلى</label><input type="date" id="rt" value="${t}"></div></div>
   <p class="mut">اضغط على التقرير لفتحه، ثم "طباعة / حفظ PDF" أو "Excel (CSV)". تقارير PDF تُنشأ عبر الطباعة (تدعم العربية بشكل كامل).</p><div class="cards">${Object.entries(REPORTS).map(([k,r])=>`<button class="btn block" data-r="${k}">📄 ${bi(r.n)}</button>`).join('')}</div></div>`;
-  $('#rl').onchange=e=>RLANG=e.target.value;
-  $$('[data-r]').forEach(b=>b.onclick=()=>guard(()=>{RLANG=$('#rl').value;showReport(REPORTS[b.dataset.r].f($('#rf').value,$('#rt').value))}));
+  $$('[data-r]').forEach(b=>b.onclick=()=>guard(()=>{showReport(REPORTS[b.dataset.r].f($('#rf').value,$('#rt').value))}));
 };
 /* ===== Development ===== */
 PAGES.dev=(v)=>{
@@ -924,7 +925,7 @@ PAGES.admin=(v)=>{
   if(AD.tab==='acc'){const us=raw('users');body=`${isO?'<button class="btn pri" id="nu">+ حساب جديد</button>':'<p class="mut">عرض فقط</p>'}`+tbl(['المستخدم','الاسم','الدور','مرتبط بـ','الحالة',''],us.map(x=>[esc(x.username),esc(x.name),arOnly(ROLES[x.role].n),esc(x.role==='parent'?(x.playerIds||[]).map(i=>nameOf('players',i)).join('، '):nameOf('staff',x.staffId)),x.active===false?badge('معطّل','bad'):badge('نشط','ok'),isO?`<button class="btn sm" data-eu="${x.id}">تعديل</button> ${x.id!==u.id?`<button class="btn sm bad" data-du="${x.id}">حذف</button>`:''}`:'']))}
   if(AD.tab==='cfg'){const F=[{k:'name',l:'اسم الأكاديمية'},{k:'phone',l:'هاتف'},{k:'address',l:'العنوان'},{k:'wa',l:'واتساب الأكاديمية (دولي)'},{k:'expDays',l:'تنبيه انتهاء الاشتراك قبل (أيام)',t:'number'},{k:'absLimit',l:'تنبيه الغياب المتكرر بعد (حصص متتالية)',t:'number'},{k:'lowStock',l:'حد المخزون الافتراضي',t:'number'}];body=`<div class="card">${formHTML(F,cfg())}<button class="btn pri" id="sc">حفظ</button></div>`;setTimeout(()=>{$('#sc').onclick=()=>guard(()=>{const o=collect(v,F);o.id='cfg';put('settings',o);toast('تم الحفظ');go('admin')})},0)}
   if(AD.tab==='bk')body=`<div class="card"><h3>نسخة احتياطية</h3><p class="mut">ملف JSON بكل البيانات (يشمل بصمات كلمات المرور وبيانات الأطفال: احفظه في مكان آمن).</p><button class="btn pri" id="bk">⬇ تنزيل نسخة احتياطية</button> <button class="btn" id="rs">استرجاع من ملف</button><input type="file" id="rf" accept=".json" hidden></div>`;
-  if(AD.tab==='aud')body=tbl(['الوقت','المستخدم','الدور','العملية','القسم','تفاصيل'],raw('audit').slice().reverse().slice(0,300).map(a=>[a.ts.slice(0,19).replace('T',' '),esc(a.user),esc(a.role),esc(a.action),esc(a.table),esc(a.info||'')]));
+  if(AD.tab==='aud')body=tbl(['الوقت','المستخدم','الدور','العملية','القسم','تفاصيل'],raw('audit').slice().reverse().slice(0,300).map(a=>[a.ts.slice(0,19).replace('T',' '),esc(a.user),esc(a.role?arOnly((ROLES[a.role]||{}).n||a.role):'—'),esc(ACTN[a.action]||a.action),esc(TBLN[a.table]||a.table),esc(a.info||'')]));
   if(AD.tab==='dng')body=`<div class="card"><h3>البيانات التجريبية</h3>${hasDemo()?`<p>${raw('players').filter(p=>p.demo).length} لاعب تجريبي وغيره. الحذف يزيل كل السجلات المعلّمة "تجريبية" بما فيها الحسابات التجريبية. قبل الحذف يجب وجود حساب مالك حقيقي (غير تجريبي).</p><button class="btn bad" id="dd">حذف كل البيانات التجريبية</button>`:'<p class="mut">لا توجد بيانات تجريبية.</p>'}</div><div class="card"><h3>حذف كل شيء</h3><p>يمسح كل بيانات التطبيق من هذا الجهاز نهائياً (حمّل نسخة احتياطية أولاً).</p><button class="btn bad" id="wp">مسح كل البيانات</button></div>`;
   v.innerHTML=`<div class="tabs">${tabs.map(t=>`<button class="tab ${AD.tab===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>${body}<p class="note">ملاحظة أمان صريحة: صلاحيات الأدوار مطبّقة في طبقة بيانات التطبيق، لكن لا يوجد سيرفر خلفي: البيانات مخزنة على هذا الجهاز، ومن يملك الجهاز وأدوات المطوّر يمكنه تجاوز الحماية. للاستخدام متعدد الأجهزة يلزم سيرفر (غير موجود في هذا الإصدار).</p>`;
   $$('.tab',v).forEach(b=>b.onclick=()=>{AD.tab=b.dataset.t;PAGES.admin(v)});
