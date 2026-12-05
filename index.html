@@ -13,7 +13,7 @@ body.dark{
 }
 *{box-sizing:border-box}
 html{font-size:18px}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo','IBM Plex Arabic','Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;font-size:1rem;line-height:1.75;direction:rtl;text-align:right}
+html,body{margin:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:'Cairo','IBM Plex Arabic','Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;font-size:1rem;line-height:1.75;direction:rtl;text-align:right}
 a{color:var(--pri);text-decoration:none}
 small.en{display:block;direction:ltr;unicode-bidi:embed;color:var(--mut);font-size:.72em;font-weight:400}
 h1{font-size:1.45rem;font-weight:800;color:var(--pri);margin:.3em 0}
@@ -188,7 +188,7 @@ pre.out{background:var(--card);border:1px solid var(--line);border-radius:16px;p
   #view{padding:10px;padding-bottom:90px}
   header h1{font-size:13.5px}
 }
-@media(max-width:400px){html{font-size:17px}}
+@media(max-width:400px){.stats,.stats.sm,.grid2,.cards{grid-template-columns:1fr}.bar input,.bar select{min-width:0;flex:1 1 120px}}
 
 /* ===== شاشة التعريف ===== */
 .intro-l{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
@@ -207,6 +207,7 @@ pre.out{background:var(--card);border:1px solid var(--line);border-radius:16px;p
 /* ===== Academy Manager Pro - core: utils, hashing, data layer, permissions ===== */
 /* ===== شاشة التعريف: النص كله هنا في ثابت واحد ليسهل استبداله ===== */
 const APP_INTRO={
+ en:'Academy Manager Pro',
  title:'مدير الأكاديمية',
  sub:'نظام واحد لإدارة أكاديمية كرة القدم: اللاعبون والفرق والمواعيد والاشتراكات والحسابات في مكان واحد، ويعمل على هذا الجهاز دون إنترنت.',
  points:[
@@ -585,15 +586,26 @@ function arabize(root){
   isolateNums(t,p);
  });
  const stats=root.querySelectorAll?root.querySelectorAll('.sv,td'):[];
- stats.forEach(el=>{const t=el.textContent.trim();if(t==='٠')el.textContent='صفر';else if(t==='٥'&&el.tagName!=='TD')el.textContent='خمسة'});
+ stats.forEach(el=>{const t=el.textContent.trim();if(t==='٠')el.textContent='صفر'});
 }
-function arabizeAll(){arabize(APP())}
+let ARBUMP=0;
+function fixSmallNums(root){
+ if(!root||!root.querySelectorAll)return;
+ root.querySelectorAll('*').forEach(el=>{
+  if(el.children.length)return;
+  const t=el.textContent||'';
+  if(!/[\u0660-\u0669]/.test(t))return;
+  const fs=parseFloat(getComputedStyle(el).fontSize)||16;
+  if(fs<18){el.style.fontSize='18px';ARBUMP++}
+ });
+}
+function arabizeAll(){arabize(APP());fixSmallNums(APP())}
 /* ===== شاشة التعريف (تظهر مرة واحدة، وتُفتح من "ما هذا التطبيق؟") ===== */
 function showIntro(force){
  if(!force&&localStorage.getItem('amp_intro')==='1')return;
  const old=$('#intro');if(old)old.remove();
  const m=document.createElement('div');m.className='modal';m.id='intro';
- m.innerHTML=`<div class="box"><div class="card" style="border:0;overflow:auto;max-height:88vh"><h2 style="color:var(--pri);margin:0 0 6px">${esc(APP_INTRO.title)}</h2><p class="mut" style="margin-top:0">${esc(APP_INTRO.sub)}</p><ul class="intro-l">${APP_INTRO.points.map(p=>`<li><span class="ni">${ic(p.ic)}</span><div><b>${esc(p.t)}</b><small>${esc(p.d)}</small></div></li>`).join('')}</ul><button class="btn pri block" id="istart">ابدأ</button></div></div>`;
+ m.innerHTML=`<div class="box"><div class="card" style="border:0;overflow:auto;max-height:88vh"><small style="display:block;color:var(--mut);font-size:.8rem;letter-spacing:.3px;margin-bottom:2px">${esc(APP_INTRO.en||'Academy Manager Pro')}</small><h2 style="color:var(--pri);margin:0 0 6px">${esc(APP_INTRO.title)}</h2><p class="mut" style="margin-top:0">${esc(APP_INTRO.sub)}</p><ul class="intro-l">${APP_INTRO.points.map(p=>`<li><span class="ni">${ic(p.ic)}</span><div><b>${esc(p.t)}</b><small>${esc(p.d)}</small></div></li>`).join('')}</ul><button class="btn pri block" id="istart">ابدأ</button></div></div>`;
  document.body.appendChild(m);
  arabize(m);
  $('#istart',m).onclick=()=>{localStorage.setItem('amp_intro','1');m.remove()};
