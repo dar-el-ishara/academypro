@@ -584,8 +584,8 @@ function arabize(root){
   t.nodeValue=anD(v);
   isolateNums(t,p);
  });
- const stats=root.querySelectorAll?root.querySelectorAll('.sv'):[];
- stats.forEach(el=>{const t=el.textContent.trim();if(t==='٠')el.textContent='صفر';else if(t==='٥')el.textContent='خمسة'});
+ const stats=root.querySelectorAll?root.querySelectorAll('.sv,td'):[];
+ stats.forEach(el=>{const t=el.textContent.trim();if(t==='٠')el.textContent='صفر';else if(t==='٥'&&el.tagName!=='TD')el.textContent='خمسة'});
 }
 function arabizeAll(){arabize(APP())}
 /* ===== شاشة التعريف (تظهر مرة واحدة، وتُفتح من "ما هذا التطبيق؟") ===== */
